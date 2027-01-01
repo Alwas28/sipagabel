@@ -21,6 +21,7 @@ use App\Http\Controllers\InstitutionMergeController;
 use App\Http\Controllers\PendingApprovalController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\QuestionnaireMemberController;
+use App\Http\Controllers\QuestionnaireQrController;
 use App\Http\Controllers\QuestionnaireReportController;
 use App\Http\Controllers\QuestionnaireStatusController;
 use App\Http\Controllers\QuestionnaireTrialController;
@@ -80,6 +81,8 @@ Route::middleware('auth')->group(function () {
             Route::put('status', [QuestionnaireStatusController::class, 'update'])->name('status');
             Route::post('uji', [QuestionnaireTrialController::class, 'store'])->name('trial');
             Route::get('laporan', QuestionnaireReportController::class)->name('report');
+            Route::get('qr', [QuestionnaireQrController::class, 'show'])->name('qr');
+            Route::get('qr/unduh', [QuestionnaireQrController::class, 'download'])->name('qr.download');
             Route::post('anggota', [QuestionnaireMemberController::class, 'store'])->name('members.store');
             Route::delete('anggota/{member}', [QuestionnaireMemberController::class, 'destroy'])->name('members.destroy');
         });

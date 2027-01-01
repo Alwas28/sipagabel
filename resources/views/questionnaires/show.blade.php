@@ -43,6 +43,13 @@
                     <input id="public-url" type="text" readonly value="{{ $questionnaire->publicUrl() }}" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm">
                     <x-button type="button" data-copy="#public-url">Salin</x-button>
                 </div>
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <img src="{{ App\Services\QrCode::dataUri($questionnaire->publicUrl()) }}" alt="Kode QR tautan kuesioner" class="size-36 rounded-lg border border-slate-200 bg-white">
+                    <div class="flex flex-wrap gap-2">
+                        <x-button :href="route('questionnaires.qr', $questionnaire)" variant="secondary">Cetak QR</x-button>
+                        <x-button :href="route('questionnaires.qr.download', $questionnaire)" variant="secondary">Unduh QR (SVG)</x-button>
+                    </div>
+                </div>
                 @unless ($questionnaire->isOpen())
                     <p class="text-sm text-amber-800">Saat ini di luar masa aktif, jadi responden belum bisa mengisi.</p>
                 @endunless

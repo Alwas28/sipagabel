@@ -66,7 +66,7 @@ return [
         'note' => 'alasan perubahan',
         'instrument_version_id' => 'versi instrumen',
         'questionnaire_id' => 'kuesioner',
-        'separator' => 'pemisah kolom',
+        'format' => 'format berkas',
         'permissions' => 'hak akses',
         'permissions.*' => 'hak akses',
         'can_view_archive' => 'izin arsip 1.0',

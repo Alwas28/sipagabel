@@ -29,8 +29,8 @@
             @endif
             <form method="POST" action="{{ route('archive.export', request()->only(['kuesioner', 'kategori', 'pertama'])) }}" class="flex flex-wrap items-end gap-3">
                 @csrf
-                <x-select name="separator" label="Pemisah kolom" :options="App\Services\CsvDownload::SEPARATORS" selected=";" />
-                <x-button variant="secondary">Unduh CSV tanpa identitas</x-button>
+                <x-select name="format" label="Format berkas" :options="App\Enums\ExportFormat::options()" />
+                <x-button variant="secondary">Unduh tanpa identitas</x-button>
             </form>
         </div>
     </x-card>

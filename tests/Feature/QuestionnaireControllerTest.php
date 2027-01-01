@@ -199,6 +199,29 @@ class QuestionnaireControllerTest extends TestCase
         $this->assertDatabaseEmpty('questionnaire_user');
     }
 
+    public function test_qr_code_is_available_to_the_team_while_active(): void
+    {
+        $questionnaire = Questionnaire::factory()->open()->create();
+        $this->actingAs($questionnaire->owner);
+
+        $this->get(route('questionnaires.show', $questionnaire))->assertSee('data:image/svg+xml;base64,', false);
+        $this->get(route('questionnaires.qr', $questionnaire))->assertOk()->assertSee($questionnaire->publicUrl());
+        $download = $this->get(route('questionnaires.qr.download', $questionnaire))->assertDownload("qr-{$questionnaire->code}.svg");
+        $this->assertStringContainsString('<svg', $download->streamedContent());
+
+        $this->actingAs(User::factory()->create())->get(route('questionnaires.qr', $questionnaire))->assertForbidden();
+    }
+
+    public function test_draft_has_no_qr_code(): void
+    {
+        $questionnaire = Questionnaire::factory()->create();
+        $this->actingAs($questionnaire->owner);
+
+        $this->get(route('questionnaires.show', $questionnaire))->assertDontSee('data:image/svg+xml', false);
+        $this->get(route('questionnaires.qr', $questionnaire))->assertNotFound();
+        $this->get(route('questionnaires.qr.download', $questionnaire))->assertNotFound();
+    }
+
     public function test_report_counts_only_consenting_real_submissions_and_shows_no_identity(): void
     {
         $questionnaire = Questionnaire::factory()->open()->create();

@@ -61,7 +61,7 @@ class ArchiveControllerTest extends TestCase
     public function test_export_has_no_identity_and_is_logged(): void
     {
         $content = $this->actingAs(User::factory()->admin()->create())
-            ->post(route('archive.export', ['pertama' => 1]), ['separator' => ';'])
+            ->post(route('archive.export', ['pertama' => 1]), ['format' => 'csv-titik-koma'])
             ->assertDownload()
             ->streamedContent();
 
@@ -74,6 +74,6 @@ class ArchiveControllerTest extends TestCase
 
     public function test_researcher_without_access_cannot_export(): void
     {
-        $this->actingAs(User::factory()->create())->post(route('archive.export'), ['separator' => ';'])->assertForbidden();
+        $this->actingAs(User::factory()->create())->post(route('archive.export'), ['format' => 'csv-titik-koma'])->assertForbidden();
     }
 }

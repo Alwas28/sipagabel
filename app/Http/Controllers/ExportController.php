@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Cohort;
+use App\Enums\ExportFormat;
 use App\Enums\Modality;
 use App\Enums\VersionStatus;
 use App\Models\AuditLog;
 use App\Models\InstrumentVersion;
 use App\Models\Questionnaire;
 use App\Models\ResponseSession;
-use App\Services\CsvDownload;
+use App\Services\TableDownload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -50,7 +51,7 @@ class ExportController extends Controller
             'instrument_version_id' => ['required', 'integer', Rule::in($this->versions()->modelKeys())],
             'cohort' => ['required', Rule::enum(Cohort::class)->except(Cohort::Test)],
             'questionnaire_id' => ['nullable', 'integer', Rule::in($visibleIds)],
-            'separator' => ['required', Rule::in(array_keys(CsvDownload::SEPARATORS))],
+            'format' => ['required', Rule::enum(ExportFormat::class)],
         ]);
 
         $version = InstrumentVersion::query()->findOrFail($validated['instrument_version_id']);
@@ -68,14 +69,14 @@ class ExportController extends Controller
 
         AuditLog::record(
             'export.created',
-            ['versi' => $version->version, 'data' => $validated['cohort'], 'jumlah' => $count],
+            ['versi' => $version->version, 'data' => $validated['cohort'], 'jumlah' => $count, 'format' => $validated['format']],
             isset($validated['questionnaire_id']) ? Questionnaire::find($validated['questionnaire_id']) : null,
         );
 
         $itemKeys = $version->items->pluck('item_key');
-        $filename = sprintf('sipagabel-%s-%s-%s.csv', $version->version, $validated['cohort'], now(config('sipagabel.timezone'))->format('Ymd-Hi'));
+        $name = sprintf('sipagabel-%s-%s-%s', $version->version, $validated['cohort'], now(config('sipagabel.timezone'))->format('Ymd-Hi'));
 
-        return CsvDownload::create($filename, $this->header($itemKeys), $this->rows($sessions, $version, $itemKeys), $validated['separator']);
+        return TableDownload::create($name, $this->header($itemKeys), $this->rows($sessions, $version, $itemKeys), $request->enum('format', ExportFormat::class));
     }
 
     /**

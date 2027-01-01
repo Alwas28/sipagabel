@@ -7,6 +7,7 @@ use App\Models\Questionnaire;
 use App\Models\ResponseSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use OpenSpout\Reader\XLSX\Reader;
 use Tests\TestCase;
 
 class ExportControllerTest extends TestCase
@@ -37,6 +38,29 @@ class ExportControllerTest extends TestCase
         foreach (['Siti Aminah', '2101001', 'siti@example.com', 'Kelas A'] as $identity) {
             $this->assertStringNotContainsString($identity, $content);
         }
+    }
+
+    public function test_excel_file_holds_the_same_rows_with_numbers_as_numbers(): void
+    {
+        $session = ResponseSession::factory()->identified(['name' => 'Siti Aminah'])->submitted(4, 3, 1)->create();
+        $this->actingAs($session->questionnaire->owner);
+
+        $csv = $this->parse($this->post(route('exports.store'), $this->choices())->streamedContent())[0];
+        $response = $this->post(route('exports.store'), $this->choices(['format' => 'xlsx']))->assertOk();
+        $this->assertStringEndsWith('.xlsx', $response->headers->get('Content-Disposition'));
+        [$header, $row] = $this->readExcel($response->streamedContent());
+
+        $this->assertSame(array_keys($csv), $header);
+        $this->assertSame(array_values($csv), array_map(strval(...), $row));
+        $this->assertSame(24, $row[array_search('score_V', $header, true)]);
+        $this->assertNotContains('Siti Aminah', $row);
+    }
+
+    public function test_unknown_format_is_refused(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('exports.store'), $this->choices(['format' => 'pdf']))
+            ->assertSessionHasErrors('format');
     }
 
     public function test_only_current_consenting_real_data_is_exported(): void
@@ -78,7 +102,30 @@ class ExportControllerTest extends TestCase
      */
     private function choices(array $overrides = []): array
     {
-        return ['instrument_version_id' => InstrumentVersion::active()->id, 'cohort' => 'pilot', 'separator' => ',', ...$overrides];
+        return ['instrument_version_id' => InstrumentVersion::active()->id, 'cohort' => 'pilot', 'format' => 'csv-koma', ...$overrides];
+    }
+
+    /**
+     * @return array<int, array<int, mixed>>
+     */
+    private function readExcel(string $content): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $content);
+        $reader = new Reader;
+        $reader->open($path);
+        $rows = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+        }
+
+        $reader->close();
+        unlink($path);
+
+        return $rows;
     }
 
     /**

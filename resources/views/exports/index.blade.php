@@ -21,8 +21,8 @@
                 <x-select name="cohort" label="Jenis data" :options="['pilot' => 'Pilot', 'main' => 'Utama']" required />
             </div>
             <x-select name="questionnaire_id" label="Kuesioner" placeholder="Semua kuesioner yang bisa saya lihat" :options="$questionnaires->mapWithKeys(fn ($option) => [$option->id => $option->title.' - '.$option->institution->name])" />
-            <x-select name="separator" label="Pemisah kolom" :options="App\Services\CsvDownload::SEPARATORS" selected=";" required />
-            <div><x-button>Unduh CSV</x-button></div>
+            <x-select name="format" label="Format berkas" :options="App\Enums\ExportFormat::options()" required />
+            <div><x-button>Unduh</x-button></div>
         </form>
     </x-card>
 

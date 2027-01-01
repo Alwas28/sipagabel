@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ExportFormat;
 use App\Models\AuditLog;
 use App\Models\LegacyQuestionnaire;
 use App\Models\LegacyResponse;
-use App\Services\CsvDownload;
+use App\Services\TableDownload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -48,9 +49,9 @@ class ArchiveController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $request->validate(['separator' => ['required', Rule::in(array_keys(CsvDownload::SEPARATORS))]]);
+        $request->validate(['format' => ['required', Rule::enum(ExportFormat::class)]]);
         $responses = $this->filtered($request);
-        AuditLog::record('archive.exported', ['jumlah' => $responses->count()]);
+        AuditLog::record('archive.exported', ['jumlah' => $responses->count(), 'format' => $request->input('format')]);
 
         $rows = (function () use ($responses): iterable {
             foreach ($responses->with('questionnaire')->lazyById(500) as $response) {
@@ -67,11 +68,11 @@ class ArchiveController extends Controller
             }
         })();
 
-        return CsvDownload::create(
-            'sipagabel-1.0-'.now(config('sipagabel.timezone'))->format('Ymd-Hi').'.csv',
+        return TableDownload::create(
+            'sipagabel-1.0-'.now(config('sipagabel.timezone'))->format('Ymd-Hi'),
             ['id', 'versi', 'kuesioner', ...array_map(fn (int $number): string => "j{$number}", range(1, 19)), 'kategori', 'seri', 'pengisian_ke', 'waktu'],
             $rows,
-            $request->string('separator')->toString(),
+            $request->enum('format', ExportFormat::class),
         );
     }
 
