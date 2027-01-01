@@ -12,6 +12,7 @@ enum Permission: string
     case ViewRespondents = 'view-respondents';
     case ManageInstitutions = 'manage-institutions';
     case ExportData = 'export-data';
+    case ViewAllData = 'view-all-data';
     case ViewArchive = 'view-archive';
     case ManageInstruments = 'manage-instruments';
     case ViewActivityLog = 'view-activity-log';
@@ -23,6 +24,7 @@ enum Permission: string
             self::ViewRespondents => 'Responden',
             self::ManageInstitutions => 'Sekolah/Kampus',
             self::ExportData => 'Ekspor Data',
+            self::ViewAllData => 'Lihat data semua kuesioner',
             self::ViewArchive => 'Arsip 1.0',
             self::ManageInstruments => 'Instrumen',
             self::ViewActivityLog => 'Log Aktivitas',
@@ -36,6 +38,7 @@ enum Permission: string
             self::ViewRespondents => 'Melihat responden dan identitas dari kuesionernya sendiri',
             self::ManageInstitutions => 'Menambah sekolah atau kampus',
             self::ExportData => 'Mengekspor data tanpa identitas dari kuesionernya sendiri',
+            self::ViewAllData => 'Memperluas Responden dan Ekspor ke kuesioner orang lain, tanpa identitas',
             self::ViewArchive => 'Melihat data lama, termasuk data pribadi responden',
             self::ManageInstruments => 'Mengelola versi pernyataan dan parameter T/D',
             self::ViewActivityLog => 'Melihat catatan tindakan penting semua pengguna',

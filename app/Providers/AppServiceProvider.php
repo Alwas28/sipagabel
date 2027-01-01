@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
 
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
+        // A whole class often shares one address, so this only stops obvious abuse.
+        RateLimiter::for('respondents', fn (Request $request) => Limit::perMinute(600)->by($request->ip()));
+
         RateLimiter::for('account-forms', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

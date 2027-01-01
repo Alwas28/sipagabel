@@ -9,10 +9,38 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FillController;
+use App\Http\Controllers\InstitutionController;
+use App\Http\Controllers\InstitutionMergeController;
 use App\Http\Controllers\PendingApprovalController;
+use App\Http\Controllers\QuestionnaireController;
+use App\Http\Controllers\QuestionnaireMemberController;
+use App\Http\Controllers\QuestionnaireReportController;
+use App\Http\Controllers\QuestionnaireStatusController;
+use App\Http\Controllers\QuestionnaireTrialController;
+use App\Http\Controllers\ResultController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+
+// Links shared by version 1.0 carry an encrypted id, which always starts with "eyJ".
+Route::view('kuesioner/{legacyToken}', 'legacy-closed')->where('legacyToken', 'eyJ.*')->name('legacy.closed');
+
+Route::middleware('throttle:respondents')->group(function () {
+    Route::prefix('k/{questionnaire:code}')->name('fill.')->controller(FillController::class)->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('mulai', 'start')->name('start');
+        Route::post('ulang', 'reset')->name('reset');
+        Route::get('identitas', 'editIdentity')->name('identity');
+        Route::post('identitas', 'updateIdentity')->name('identity.update');
+        Route::get('pernyataan/{page}', 'editStatements')->whereNumber('page')->name('statements');
+        Route::post('pernyataan/{page}', 'updateStatements')->whereNumber('page')->name('statements.update');
+        Route::get('periksa', 'review')->name('review');
+        Route::post('kirim', 'submit')->name('submit');
+    });
+
+    Route::get('hasil/{token}', ResultController::class)->name('result.show');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('masuk', [LoginController::class, 'create'])->name('login');
@@ -39,22 +67,24 @@ Route::middleware('auth')->group(function () {
             ->middleware('throttle:account-forms')
             ->name('account.password.update');
 
+        Route::resource('kuesioner', QuestionnaireController::class)->names('questionnaires')->parameters(['kuesioner' => 'questionnaire']);
+        Route::prefix('kuesioner/{questionnaire}')->name('questionnaires.')->group(function () {
+            Route::put('status', [QuestionnaireStatusController::class, 'update'])->name('status');
+            Route::post('uji', [QuestionnaireTrialController::class, 'store'])->name('trial');
+            Route::get('laporan', QuestionnaireReportController::class)->name('report');
+            Route::post('anggota', [QuestionnaireMemberController::class, 'store'])->name('members.store');
+            Route::delete('anggota/{member}', [QuestionnaireMemberController::class, 'destroy'])->name('members.destroy');
+        });
+
+        Route::resource('sekolah-kampus', InstitutionController::class)->except('show')->names('institutions')->parameters(['sekolah-kampus' => 'institution']);
+        Route::post('sekolah-kampus/{institution}/gabung', [InstitutionMergeController::class, 'store'])->name('institutions.merge');
+
         // Placeholder pages, replaced by real controllers as each stage is built.
-        Route::view('kuesioner', 'coming-soon', [
-            'title' => 'Kuesioner',
-            'description' => 'Membuat kuesioner per sekolah atau kampus dan membagikan tautannya.',
-            'features' => ['Draf, uji coba, aktifkan, dan tutup kuesioner', 'Tautan pendek untuk responden', 'Daftar kelas/angkatan', 'Mengundang peneliti lain'],
-        ])->middleware('can:manage-questionnaires')->name('questionnaires.index');
         Route::view('responden', 'coming-soon', [
             'title' => 'Responden',
             'description' => 'Melihat pengisian dan hasil responden dari kuesioner Anda.',
             'features' => ['Profil dan skor Visual, Auditori, Kinestetik', 'Filter kuesioner, kelas/angkatan, dan jenis data', 'Membuka ulang pengisian per NIM/NIS'],
         ])->middleware('can:view-respondents')->name('respondents.index');
-        Route::view('sekolah-kampus', 'coming-soon', [
-            'title' => 'Sekolah/Kampus',
-            'description' => 'Daftar sekolah dan kampus yang dipilih saat membuat kuesioner.',
-            'features' => ['Menambah sekolah atau kampus', 'Merapikan dan menggabungkan data ganda (admin)'],
-        ])->middleware('can:manage-institutions')->name('institutions.index');
         Route::view('ekspor', 'coming-soon', [
             'title' => 'Ekspor Data',
             'description' => 'Mengunduh data riset tanpa identitas responden.',

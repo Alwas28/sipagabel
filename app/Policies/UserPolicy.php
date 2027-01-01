@@ -31,11 +31,13 @@ class UserPolicy
     }
 
     /**
-     * Only accounts that are not approved can be deleted; others are revoked first.
+     * Only accounts that are not approved and own no questionnaires can be deleted.
      */
     public function delete(User $user, User $account): bool
     {
-        return $this->manageAccess($user, $account) && ! $account->isApproved();
+        return $this->manageAccess($user, $account)
+            && ! $account->isApproved()
+            && ! $account->questionnaires()->exists();
     }
 
     private function managesUsers(User $user): bool
