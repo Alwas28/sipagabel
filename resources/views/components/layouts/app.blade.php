@@ -24,10 +24,25 @@
 
         <nav aria-label="Menu utama" class="flex flex-1 flex-col gap-1 overflow-y-auto">
             <x-nav-link route="dashboard" icon="dashboard">Dashboard</x-nav-link>
-            @can('viewAny', App\Models\User::class)
-                <x-nav-link route="admin.users.index" pattern="admin.users.*" icon="users">Pengguna</x-nav-link>
+
+            <x-nav-heading>Penelitian</x-nav-heading>
+            <x-nav-link route="questionnaires.index" pattern="questionnaires.*" icon="clipboard">Kuesioner</x-nav-link>
+            <x-nav-link route="respondents.index" pattern="respondents.*" icon="list">Responden</x-nav-link>
+            <x-nav-link route="institutions.index" pattern="institutions.*" icon="building">Sekolah/Kampus</x-nav-link>
+            <x-nav-link route="exports.index" pattern="exports.*" icon="download">Ekspor Data</x-nav-link>
+            @can('view-archive')
+                <x-nav-link route="archive.index" pattern="archive.*" icon="archive">Arsip 1.0</x-nav-link>
             @endcan
-            <x-nav-link route="account.password.edit" icon="key">Ubah password</x-nav-link>
+
+            @can('viewAny', App\Models\User::class)
+                <x-nav-heading>Administrasi</x-nav-heading>
+                <x-nav-link route="admin.users.index" pattern="admin.users.*" icon="users">Pengguna</x-nav-link>
+                <x-nav-link route="admin.instruments.index" pattern="admin.instruments.*" icon="sliders">Instrumen</x-nav-link>
+                <x-nav-link route="admin.activity-log.index" icon="clock">Log Aktivitas</x-nav-link>
+            @endcan
+
+            <x-nav-heading>Akun</x-nav-heading>
+            <x-nav-link route="account.password.edit" icon="key">Ubah Password</x-nav-link>
         </nav>
 
         <div class="flex flex-col gap-3 border-t border-slate-200 pt-4">
