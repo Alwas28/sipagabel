@@ -23,7 +23,7 @@
         <x-card class="flex flex-col gap-6">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div class="flex flex-col gap-1">
-                    <h2 class="text-lg font-semibold text-slate-900">Profil responden</h2>
+                    <h2 class="text-lg font-semibold text-slate-900">Hasil sekilas</h2>
                     <p class="text-sm text-slate-600">Hanya responden yang menyetujui riset.</p>
                 </div>
                 <form method="GET" class="flex flex-wrap items-end gap-3">
@@ -32,7 +32,13 @@
                     <x-button variant="secondary">Terapkan</x-button>
                 </form>
             </div>
-            <x-profile-summary :summary="$research['summary']" />
+            <x-profile-charts :summary="$research['summary']" />
+            @if ($research['summary']->total > 0)
+                <details class="border-t border-slate-200 pt-4">
+                    <summary class="w-fit cursor-pointer text-sm font-medium text-brand-600">Lihat rincian angka</summary>
+                    <div class="pt-4"><x-profile-summary :summary="$research['summary']" /></div>
+                </details>
+            @endif
         </x-card>
     @else
         <x-card>

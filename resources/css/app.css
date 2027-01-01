@@ -10,6 +10,12 @@
     --color-brand-700: #1f3177;
     --color-brand-900: #16224f;
 
+    /* Chart colours, checked for colour-blind readers in this order. */
+    --color-chart-1: #257de0;
+    --color-chart-2: #f47230;
+    --color-chart-3: #00b894;
+    --color-chart-4: #f2a600;
+
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
