@@ -32,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('manage-users', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
 
+        // Main data decides what ends up in publications, so a role permission is not enough.
+        Gate::define('open-main-data', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
+
         // Archive access can also be granted to a single account.
         Gate::define('view-archive', fn (User $user): bool => $user->canViewArchive());
 

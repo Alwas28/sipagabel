@@ -14,11 +14,14 @@ return [
     'distinct' => ':Attribute tidak boleh ganda.',
     'enum' => ':Attribute yang dipilih tidak tersedia.',
     'exists' => ':Attribute yang dipilih tidak tersedia.',
+    'in' => 'Pilihan :attribute tidak tersedia.',
     'integer' => ':Attribute harus berupa angka.',
     'max' => [
+        'required_array_keys' => ':Attribute belum lengkap.',
         'string' => ':Attribute maksimal :max karakter.',
     ],
     'min' => [
+        'required_array_keys' => ':Attribute belum lengkap.',
         'string' => ':Attribute minimal :min karakter.',
     ],
     'password' => [
@@ -28,6 +31,7 @@ return [
     'present' => ':Attribute harus dikirim.',
     'regex' => 'Format :attribute tidak sesuai.',
     'required' => ':Attribute wajib diisi.',
+    'required_array_keys' => ':Attribute belum lengkap.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah terdaftar.',
 
@@ -58,7 +62,11 @@ return [
         'threshold' => 'ambang T',
         'tolerance' => 'selisih D',
         'rules_version' => 'versi aturan',
-        'note' => 'catatan',
+        'texts' => 'pernyataan',
+        'note' => 'alasan perubahan',
+        'instrument_version_id' => 'versi instrumen',
+        'questionnaire_id' => 'kuesioner',
+        'separator' => 'pemisah kolom',
         'permissions' => 'hak akses',
         'permissions.*' => 'hak akses',
         'can_view_archive' => 'izin arsip 1.0',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveUserRequest;
+use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,6 +46,7 @@ class UserController extends Controller
     {
         $account = $request->saveTo(new User);
         $account->approve($request->user());
+        AuditLog::record('account.access', ['tindakan' => 'dibuat', 'id_akun' => $account->id, 'role' => $account->role->name]);
 
         return redirect()->route('admin.users.index')->with('status', "Akun {$account->name} berhasil dibuat.");
     }
@@ -60,6 +62,10 @@ class UserController extends Controller
     {
         $request->saveTo($user);
 
+        if ($user->wasChanged(['role_id', 'can_view_archive'])) {
+            AuditLog::record('account.access', ['tindakan' => 'role diubah', 'id_akun' => $user->id, 'role' => $user->role->name]);
+        }
+
         return redirect()->route('admin.users.index')->with('status', "Akun {$user->name} berhasil diperbarui.");
     }
 
@@ -68,6 +74,7 @@ class UserController extends Controller
         Gate::authorize('delete', $user);
 
         $user->delete();
+        AuditLog::record('account.access', ['tindakan' => 'dihapus', 'id_akun' => $user->id, 'role' => $user->role->name]);
 
         return redirect()->route('admin.users.index')->with('status', "Akun {$user->name} dihapus.");
     }

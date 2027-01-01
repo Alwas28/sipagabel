@@ -1,14 +1,20 @@
 <?php
 
 use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\DecisionConfigController;
+use App\Http\Controllers\Admin\InstrumentController;
+use App\Http\Controllers\Admin\InstrumentMainDataController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FillController;
 use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\InstitutionMergeController;
@@ -18,6 +24,8 @@ use App\Http\Controllers\QuestionnaireMemberController;
 use App\Http\Controllers\QuestionnaireReportController;
 use App\Http\Controllers\QuestionnaireStatusController;
 use App\Http\Controllers\QuestionnaireTrialController;
+use App\Http\Controllers\RespondentController;
+use App\Http\Controllers\RespondentReopenController;
 use App\Http\Controllers\ResultController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,34 +87,32 @@ Route::middleware('auth')->group(function () {
         Route::resource('sekolah-kampus', InstitutionController::class)->except('show')->names('institutions')->parameters(['sekolah-kampus' => 'institution']);
         Route::post('sekolah-kampus/{institution}/gabung', [InstitutionMergeController::class, 'store'])->name('institutions.merge');
 
-        // Placeholder pages, replaced by real controllers as each stage is built.
-        Route::view('responden', 'coming-soon', [
-            'title' => 'Responden',
-            'description' => 'Melihat pengisian dan hasil responden dari kuesioner Anda.',
-            'features' => ['Profil dan skor Visual, Auditori, Kinestetik', 'Filter kuesioner, kelas/angkatan, dan jenis data', 'Membuka ulang pengisian per NIM/NIS'],
-        ])->middleware('can:view-respondents')->name('respondents.index');
-        Route::view('ekspor', 'coming-soon', [
-            'title' => 'Ekspor Data',
-            'description' => 'Mengunduh data riset tanpa identitas responden.',
-            'features' => ['Format CSV dengan 18 jawaban, skor, dan versi instrumen', 'Data uji tidak ikut diekspor', 'Setiap ekspor tercatat di log aktivitas'],
-        ])->middleware('can:export-data')->name('exports.index');
-        Route::view('arsip', 'coming-soon', [
-            'title' => 'Arsip 1.0',
-            'description' => 'Data kuesioner versi lama, hanya untuk dibaca.',
-            'features' => ['Melihat dan memfilter data versi 1.0', 'Penanda pengisian ganda', 'Terpisah dari data versi 2.0'],
-        ])->middleware('can:view-archive')->name('archive.index');
+        Route::middleware('can:view-respondents')->prefix('responden')->name('respondents.')->group(function () {
+            Route::get('/', [RespondentController::class, 'index'])->name('index');
+            Route::get('{responseSession:code}', [RespondentController::class, 'show'])->name('show');
+            Route::post('{responseSession:code}/buka-ulang', [RespondentReopenController::class, 'store'])->name('reopen');
+        });
+
+        Route::middleware('can:export-data')->group(function () {
+            Route::get('ekspor', [ExportController::class, 'index'])->name('exports.index');
+            Route::post('ekspor', [ExportController::class, 'store'])->name('exports.store');
+        });
+
+        Route::middleware('can:view-archive')->group(function () {
+            Route::get('arsip', [ArchiveController::class, 'index'])->name('archive.index');
+            Route::post('arsip/ekspor', [ArchiveController::class, 'export'])->name('archive.export');
+        });
 
         Route::prefix('admin')->name('admin.')->group(function () {
-            Route::view('instrumen', 'coming-soon', [
-                'title' => 'Instrumen',
-                'description' => 'Mengelola versi pernyataan dan parameter keputusan.',
-                'features' => ['18 pernyataan per versi', 'Parameter T dan D berversi', 'Versi yang sudah dirilis terkunci'],
-            ])->middleware('can:manage-instruments')->name('instruments.index');
-            Route::view('log-aktivitas', 'coming-soon', [
-                'title' => 'Log Aktivitas',
-                'description' => 'Catatan tindakan penting di aplikasi.',
-                'features' => ['Ekspor data', 'Pembukaan identitas responden', 'Pembukaan ulang pengisian'],
-            ])->middleware('can:view-activity-log')->name('activity-log.index');
+            Route::middleware('can:manage-instruments')->group(function () {
+                Route::resource('instrumen', InstrumentController::class)->except(['create', 'edit'])->names('instruments')->parameters(['instrumen' => 'instrument']);
+                Route::post('instrumen/{instrument}/rilis', [InstrumentController::class, 'release'])->name('instruments.release');
+                Route::put('instrumen/{instrument}/data-utama', [InstrumentMainDataController::class, 'update'])->name('instruments.main-data');
+                Route::post('parameter', [DecisionConfigController::class, 'store'])->name('decision-configs.store');
+                Route::post('parameter/{config}/aktif', [DecisionConfigController::class, 'activate'])->name('decision-configs.activate');
+            });
+            Route::get('log-aktivitas', ActivityLogController::class)->middleware('can:view-activity-log')->name('activity-log.index');
+
             Route::resource('roles', RoleController::class)->except('show');
 
             Route::resource('users', UserController::class)->except('show');

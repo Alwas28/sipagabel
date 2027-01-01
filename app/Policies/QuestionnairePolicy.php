@@ -59,6 +59,14 @@ class QuestionnairePolicy
         return $user->hasPermission(Permission::ViewRespondents) && $questionnaire->isManagedBy($user);
     }
 
+    /**
+     * Let a respondent fill in the questionnaire again.
+     */
+    public function reopenResponses(User $user, Questionnaire $questionnaire): bool
+    {
+        return $this->viewIdentity($user, $questionnaire) && $this->update($user, $questionnaire);
+    }
+
     public function viewReport(User $user, Questionnaire $questionnaire): bool
     {
         return $this->view($user, $questionnaire) || $this->viewRespondents($user, $questionnaire);

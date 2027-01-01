@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveRoleRequest;
+use App\Models\AuditLog;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +38,7 @@ class RoleController extends Controller
     public function store(SaveRoleRequest $request): RedirectResponse
     {
         $role = $request->saveTo(new Role);
+        AuditLog::record('role.saved', ['tindakan' => 'dibuat', 'role' => $role->name]);
 
         return redirect()->route('admin.roles.index')->with('status', "Role {$role->name} berhasil dibuat.");
     }
@@ -51,6 +53,7 @@ class RoleController extends Controller
     public function update(SaveRoleRequest $request, Role $role): RedirectResponse
     {
         $request->saveTo($role);
+        AuditLog::record('role.saved', ['tindakan' => 'diubah', 'role' => $role->name]);
 
         return redirect()->route('admin.roles.index')->with('status', "Role {$role->name} berhasil diperbarui.");
     }
@@ -60,6 +63,7 @@ class RoleController extends Controller
         Gate::authorize('delete', $role);
 
         $role->delete();
+        AuditLog::record('role.saved', ['tindakan' => 'dihapus', 'role' => $role->name]);
 
         return redirect()->route('admin.roles.index')->with('status', "Role {$role->name} dihapus.");
     }

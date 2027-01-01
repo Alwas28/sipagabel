@@ -15,6 +15,7 @@ class AuditLog extends Model
     public const EVENTS = [
         'export.created' => 'Ekspor data riset',
         'archive.exported' => 'Ekspor arsip 1.0',
+        'archive.identity' => 'Membuka identitas arsip 1.0',
         'identity.viewed' => 'Membuka identitas responden',
         'session.reopened' => 'Membuka ulang pengisian',
         'questionnaire.status' => 'Mengubah status kuesioner',

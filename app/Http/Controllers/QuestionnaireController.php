@@ -57,12 +57,10 @@ class QuestionnaireController extends Controller
     {
         Gate::authorize('view', $questionnaire);
 
-        $sessions = $questionnaire->responseSessions();
-
         return view('questionnaires.show', [
             'questionnaire' => $questionnaire->load(['institution', 'owner', 'members', 'instrumentVersion', 'decisionConfig']),
             'groups' => $questionnaire->groups()->withCount(['responseSessions as responses_count' => fn ($query) => $query->counted()])->orderBy('name')->get(),
-            'summary' => ProfileSummary::of($sessions->getQuery()->clone()->counted()),
+            'summary' => ProfileSummary::of($questionnaire->responseSessions()->getQuery()->forResearch()),
             'testCount' => $questionnaire->responseSessions()->submitted()->where('is_test', true)->count(),
             'declinedCount' => $questionnaire->responseSessions()->counted()->where('consent_status', 'declined')->count(),
         ]);
