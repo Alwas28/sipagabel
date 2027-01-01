@@ -11,15 +11,16 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed sample accounts for local development only. Create real admins with app:create-admin.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::factory()->admin()->create(['name' => 'Admin Contoh', 'email' => 'admin@example.com']);
+        User::factory()->create(['name' => 'Peneliti Contoh', 'email' => 'peneliti@example.com']);
+        User::factory()->pendingApproval()->create(['name' => 'Pendaftar Contoh', 'email' => 'pendaftar@example.com']);
     }
 }
