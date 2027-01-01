@@ -8,6 +8,8 @@ return [
     'email' => ':Attribute harus berupa alamat email yang benar.',
     'distinct' => ':Attribute tidak boleh ganda.',
     'enum' => ':Attribute yang dipilih tidak tersedia.',
+    'exists' => ':Attribute yang dipilih tidak tersedia.',
+    'integer' => ':Attribute harus berupa angka.',
     'max' => [
         'string' => ':Attribute maksimal :max karakter.',
     ],
@@ -27,7 +29,7 @@ return [
         'email' => 'email',
         'password' => 'password',
         'current_password' => 'password saat ini',
-        'role' => 'peran',
+        'role_id' => 'role',
         'permissions' => 'hak akses',
         'permissions.*' => 'hak akses',
         'can_view_archive' => 'izin arsip 1.0',

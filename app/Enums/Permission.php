@@ -3,7 +3,8 @@
 namespace App\Enums;
 
 /**
- * Permissions an admin can grant to the researcher role. Admins always have all of them.
+ * Permissions an admin can grant to a role. Managing users and roles is deliberately
+ * absent: whoever holds it could promote their own account to admin.
  */
 enum Permission: string
 {
@@ -11,6 +12,9 @@ enum Permission: string
     case ViewRespondents = 'view-respondents';
     case ManageInstitutions = 'manage-institutions';
     case ExportData = 'export-data';
+    case ViewArchive = 'view-archive';
+    case ManageInstruments = 'manage-instruments';
+    case ViewActivityLog = 'view-activity-log';
 
     public function label(): string
     {
@@ -19,6 +23,9 @@ enum Permission: string
             self::ViewRespondents => 'Responden',
             self::ManageInstitutions => 'Sekolah/Kampus',
             self::ExportData => 'Ekspor Data',
+            self::ViewArchive => 'Arsip 1.0',
+            self::ManageInstruments => 'Instrumen',
+            self::ViewActivityLog => 'Log Aktivitas',
         };
     }
 
@@ -29,6 +36,9 @@ enum Permission: string
             self::ViewRespondents => 'Melihat responden dan identitas dari kuesionernya sendiri',
             self::ManageInstitutions => 'Menambah sekolah atau kampus',
             self::ExportData => 'Mengekspor data tanpa identitas dari kuesionernya sendiri',
+            self::ViewArchive => 'Melihat data lama, termasuk data pribadi responden',
+            self::ManageInstruments => 'Mengelola versi pernyataan dan parameter T/D',
+            self::ViewActivityLog => 'Melihat catatan tindakan penting semua pengguna',
         };
     }
 }

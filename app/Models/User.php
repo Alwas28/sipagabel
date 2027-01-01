@@ -4,12 +4,12 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Permission;
-use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,12 +21,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Mirrors the database defaults so unsaved users are never treated as admins.
+     * Mirrors the database default for accounts that are not saved yet.
      *
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'role' => 'peneliti',
         'can_view_archive' => false,
     ];
 
@@ -40,15 +39,22 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => UserRole::class,
             'approved_at' => 'datetime',
             'can_view_archive' => 'boolean',
         ];
     }
 
+    /**
+     * @return BelongsTo<Role, $this>
+     */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->role?->is_admin === true;
     }
 
     public function isApproved(): bool
@@ -58,17 +64,12 @@ class User extends Authenticatable
 
     public function hasPermission(Permission $permission): bool
     {
-        if (! $this->isApproved()) {
-            return false;
-        }
-
-        return $this->isAdmin()
-            || in_array($permission->value, once(fn (): array => RolePermission::valuesFor($this->role)), true);
+        return $this->isApproved() && $this->role?->grants($permission) === true;
     }
 
     public function canViewArchive(): bool
     {
-        return $this->isApproved() && ($this->isAdmin() || $this->can_view_archive);
+        return $this->hasPermission(Permission::ViewArchive) || ($this->isApproved() && $this->can_view_archive);
     }
 
     public function approve(User $approver): void

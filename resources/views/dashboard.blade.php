@@ -1,7 +1,7 @@
 <x-layouts.app title="Dashboard">
     <x-card class="flex flex-col gap-2">
         <h2 class="text-lg font-semibold text-slate-900">Selamat datang, {{ auth()->user()->name }}</h2>
-        <p class="text-slate-600">Akun Anda aktif sebagai {{ auth()->user()->role->label() }}.</p>
+        <p class="text-slate-600">Akun Anda aktif sebagai {{ auth()->user()->role->name }}.</p>
     </x-card>
 
     @if ($pendingUserCount !== null)

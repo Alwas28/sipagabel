@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\UserRole;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -31,7 +31,7 @@ class SaveUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($account)],
             'password' => [$account ? 'nullable' : 'required', 'string', 'confirmed', Password::defaults()],
-            'role' => [$this->managesAccess() ? 'required' : 'exclude', Rule::enum(UserRole::class)],
+            'role_id' => [$this->managesAccess() ? 'required' : 'exclude', 'integer', Rule::exists(Role::class, 'id')],
             'can_view_archive' => [$this->managesAccess() ? 'boolean' : 'exclude'],
         ];
     }
@@ -49,7 +49,7 @@ class SaveUserRequest extends FormRequest
         }
 
         if ($this->managesAccess()) {
-            $account->role = $this->enum('role', UserRole::class);
+            $account->role()->associate($this->integer('role_id'));
             $account->can_view_archive = $this->boolean('can_view_archive');
         }
 

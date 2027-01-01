@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -18,13 +18,13 @@ class RegistrationTest extends TestCase
             'email' => 'Baru@Example.com',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-            'role' => 'admin',
+            'role_id' => Role::admin()->id,
             'approved_at' => now()->toDateTimeString(),
             'can_view_archive' => '1',
         ])->assertRedirect(route('approval.pending'));
 
         $user = User::where('email', 'baru@example.com')->sole();
-        $this->assertSame(UserRole::Researcher, $user->role);
+        $this->assertTrue($user->role->is(Role::default()));
         $this->assertFalse($user->isApproved());
         $this->assertFalse($user->can_view_archive);
         $this->assertAuthenticatedAs($user);

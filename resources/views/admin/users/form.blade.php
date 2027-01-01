@@ -11,13 +11,13 @@
 
             @if (! $account->exists || auth()->user()->can('manageAccess', $account))
                 <div class="flex flex-col gap-1.5">
-                    <label for="role" class="text-sm font-medium text-slate-700">Peran</label>
-                    <select id="role" name="role" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:outline-2 focus:outline-brand-600">
-                        @foreach (App\Enums\UserRole::cases() as $role)
-                            <option value="{{ $role->value }}" @selected(old('role', $account->role->value) === $role->value)>{{ $role->label() }}</option>
+                    <label for="role_id" class="text-sm font-medium text-slate-700">Role</label>
+                    <select id="role_id" name="role_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:outline-2 focus:outline-brand-600">
+                        @foreach ($roles as $role)
+                            <option value="{{ $role->id }}" @selected((int) old('role_id', $account->role_id ?? $roles->firstWhere('is_default', true)?->id) === $role->id)>{{ $role->name }}</option>
                         @endforeach
                     </select>
-                    @error('role')
+                    @error('role_id')
                         <p class="text-sm text-red-700">{{ $message }}</p>
                     @enderror
                 </div>
@@ -25,7 +25,7 @@
                 <input type="hidden" name="can_view_archive" value="0">
                 <label class="flex items-start gap-2 text-sm">
                     <input type="checkbox" name="can_view_archive" value="1" class="mt-0.5 size-4 accent-brand-600" @checked(old('can_view_archive', $account->can_view_archive))>
-                    <span>Izinkan melihat arsip data 1.0 <span class="text-slate-500">(admin selalu bisa)</span></span>
+                    <span>Izinkan melihat arsip data 1.0 <span class="text-slate-500">(di luar hak akses role)</span></span>
                 </label>
             @endif
 

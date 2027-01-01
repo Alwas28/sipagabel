@@ -16,13 +16,13 @@
                 <div class="flex min-w-0 flex-col gap-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-medium break-words text-slate-900">{{ $account->name }}</span>
-                        <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ $account->role->label() }}</span>
+                        <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ $account->role->name }}</span>
                         @if ($account->isApproved())
                             <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Aktif</span>
                         @else
                             <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Menunggu verifikasi</span>
                         @endif
-                        @if ($account->can_view_archive && ! $account->isAdmin())
+                        @if ($account->can_view_archive)
                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">Arsip 1.0</span>
                         @endif
                     </div>

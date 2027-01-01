@@ -44,11 +44,17 @@
                 <x-nav-link route="archive.index" pattern="archive.*" icon="archive">Arsip 1.0</x-nav-link>
             @endcan
 
-            @can('viewAny', App\Models\User::class)
+            @canany(['manage-users', 'manage-instruments', 'view-activity-log'])
                 <x-nav-heading>Administrasi</x-nav-heading>
+            @endcanany
+            @can('manage-users')
                 <x-nav-link route="admin.users.index" pattern="admin.users.*" icon="users">Pengguna</x-nav-link>
-                <x-nav-link route="admin.roles.edit" pattern="admin.roles.*" icon="shield">Role Akses</x-nav-link>
+                <x-nav-link route="admin.roles.index" pattern="admin.roles.*" icon="shield">Role Akses</x-nav-link>
+            @endcan
+            @can('manage-instruments')
                 <x-nav-link route="admin.instruments.index" pattern="admin.instruments.*" icon="sliders">Instrumen</x-nav-link>
+            @endcan
+            @can('view-activity-log')
                 <x-nav-link route="admin.activity-log.index" icon="clock">Log Aktivitas</x-nav-link>
             @endcan
         </nav>
@@ -56,7 +62,7 @@
         <div class="flex flex-col gap-2 border-t border-slate-200 pt-3">
             <div class="flex min-w-0 flex-col px-3 text-sm">
                 <span class="truncate font-medium text-slate-900">{{ auth()->user()->name }}</span>
-                <span class="truncate text-slate-500">{{ auth()->user()->role->label() }}</span>
+                <span class="truncate text-slate-500">{{ auth()->user()->role->name }}</span>
             </div>
             <x-nav-link route="account.password.edit" icon="key">Ubah Password</x-nav-link>
             <form method="POST" action="{{ route('logout') }}">

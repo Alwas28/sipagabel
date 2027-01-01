@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\PasswordController;
-use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -77,10 +77,7 @@ Route::middleware('auth')->group(function () {
                 'description' => 'Catatan tindakan penting di aplikasi.',
                 'features' => ['Ekspor data', 'Pembukaan identitas responden', 'Pembukaan ulang pengisian'],
             ])->middleware('can:view-activity-log')->name('activity-log.index');
-            Route::middleware('can:manage-roles')->group(function () {
-                Route::get('role-akses', [RolePermissionController::class, 'edit'])->name('roles.edit');
-                Route::put('role-akses', [RolePermissionController::class, 'update'])->name('roles.update');
-            });
+            Route::resource('roles', RoleController::class)->except('show');
 
             Route::resource('users', UserController::class)->except('show');
             Route::post('users/{user}/approval', [UserApprovalController::class, 'store'])->name('users.approval.store');

@@ -12,7 +12,7 @@ class NavigationTest extends TestCase
 
     private const RESEARCH_ROUTES = ['questionnaires.index', 'respondents.index', 'institutions.index', 'exports.index'];
 
-    private const ADMIN_ROUTES = ['admin.users.index', 'admin.roles.edit', 'admin.instruments.index', 'admin.activity-log.index'];
+    private const ADMIN_ROUTES = ['admin.users.index', 'admin.roles.index', 'admin.instruments.index', 'admin.activity-log.index'];
 
     public function test_admin_sees_and_opens_every_menu(): void
     {

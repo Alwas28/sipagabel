@@ -30,10 +30,10 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));
         }
 
-        Gate::define('manage-roles', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
+        Gate::define('manage-users', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
+
+        // Archive access can also be granted to a single account.
         Gate::define('view-archive', fn (User $user): bool => $user->canViewArchive());
-        Gate::define('manage-instruments', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
-        Gate::define('view-activity-log', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
 
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 

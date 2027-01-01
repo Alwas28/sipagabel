@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveUserRequest;
+use App\Models\Role;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +22,7 @@ class UserController extends Controller
 
         return view('admin.users.index', [
             'users' => User::query()
+                ->with('role')
                 ->when($onlyPending, fn ($query) => $query->pendingApproval())
                 ->orderByRaw('approved_at is not null')
                 ->orderBy('name')
@@ -35,7 +38,7 @@ class UserController extends Controller
     {
         Gate::authorize('create', User::class);
 
-        return view('admin.users.form', ['account' => new User]);
+        return view('admin.users.form', ['account' => new User, 'roles' => $this->roleOptions()]);
     }
 
     public function store(SaveUserRequest $request): RedirectResponse
@@ -50,7 +53,7 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
-        return view('admin.users.form', ['account' => $user]);
+        return view('admin.users.form', ['account' => $user, 'roles' => $this->roleOptions()]);
     }
 
     public function update(SaveUserRequest $request, User $user): RedirectResponse
@@ -67,5 +70,13 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('status', "Akun {$user->name} dihapus.");
+    }
+
+    /**
+     * @return Collection<int, Role>
+     */
+    private function roleOptions(): Collection
+    {
+        return Role::query()->orderBy('name')->get();
     }
 }

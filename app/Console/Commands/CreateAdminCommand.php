@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\UserRole;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -40,7 +40,7 @@ class CreateAdminCommand extends Command
         }
 
         $admin = new User($validator->safe()->only(['name', 'email', 'password']));
-        $admin->role = UserRole::Admin;
+        $admin->role()->associate(Role::admin());
         $admin->approved_at = now();
         $admin->save();
 

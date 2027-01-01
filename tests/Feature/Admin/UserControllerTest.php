@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\UserRole;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -16,7 +16,7 @@ class UserControllerTest extends TestCase
     {
         $researcher = User::factory()->create();
         $admin = User::factory()->admin()->create();
-        $payload = ['name' => 'Diretas', 'email' => 'diretas@example.com', 'role' => 'admin', 'password' => 'diretas123', 'password_confirmation' => 'diretas123'];
+        $payload = ['name' => 'Diretas', 'email' => 'diretas@example.com', 'role_id' => Role::admin()->id, 'password' => 'diretas123', 'password_confirmation' => 'diretas123'];
 
         $this->actingAs($researcher);
         $this->get(route('admin.users.index'))->assertForbidden();
@@ -27,7 +27,7 @@ class UserControllerTest extends TestCase
         $this->post(route('admin.users.approval.store', $researcher))->assertForbidden();
 
         $this->assertTrue(Hash::check('password', $admin->fresh()->password));
-        $this->assertSame(UserRole::Researcher, $researcher->fresh()->role);
+        $this->assertFalse($researcher->fresh()->isAdmin());
         $this->assertDatabaseCount('users', 2);
     }
 
@@ -58,14 +58,14 @@ class UserControllerTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->post(route('admin.users.store'), [
-            'name' => 'Peneliti', 'email' => 'p@example.com', 'role' => 'peneliti', 'can_view_archive' => '1',
+            'name' => 'Peneliti', 'email' => 'p@example.com', 'role_id' => Role::default()->id, 'can_view_archive' => '1',
             'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
         ])->assertRedirect(route('admin.users.index'));
 
         $account = User::where('email', 'p@example.com')->sole();
         $this->assertTrue($account->isApproved());
         $this->assertSame($admin->id, $account->approved_by);
-        $this->assertSame(UserRole::Researcher, $account->role);
+        $this->assertTrue($account->role->is(Role::default()));
         $this->assertTrue($account->canViewArchive());
     }
 
@@ -74,12 +74,12 @@ class UserControllerTest extends TestCase
         $account = User::factory()->create();
 
         $this->actingAs(User::factory()->admin()->create())->put(route('admin.users.update', $account), [
-            'name' => 'Nama Baru', 'email' => $account->email, 'role' => 'admin', 'password' => '', 'password_confirmation' => '',
+            'name' => 'Nama Baru', 'email' => $account->email, 'role_id' => Role::admin()->id, 'password' => '', 'password_confirmation' => '',
         ])->assertSessionHasNoErrors();
 
         $account->refresh();
         $this->assertSame('Nama Baru', $account->name);
-        $this->assertSame(UserRole::Admin, $account->role);
+        $this->assertTrue($account->isAdmin());
         $this->assertTrue(Hash::check('password', $account->password));
     }
 
@@ -88,8 +88,8 @@ class UserControllerTest extends TestCase
         $account = User::factory()->create();
 
         $this->actingAs(User::factory()->admin()->create())
-            ->put(route('admin.users.update', $account), ['name' => 'A', 'email' => $account->email, 'role' => 'dewa'])
-            ->assertSessionHasErrors(['role' => 'Peran yang dipilih tidak tersedia.']);
+            ->put(route('admin.users.update', $account), ['name' => 'A', 'email' => $account->email, 'role_id' => 999])
+            ->assertSessionHasErrors(['role_id' => 'Role yang dipilih tidak tersedia.']);
     }
 
     public function test_admin_can_edit_own_profile_but_not_own_role(): void
@@ -97,7 +97,7 @@ class UserControllerTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->put(route('admin.users.update', $admin), [
-            'name' => 'Admin Baru', 'email' => $admin->email, 'role' => 'peneliti',
+            'name' => 'Admin Baru', 'email' => $admin->email, 'role_id' => Role::default()->id,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Admin Baru', $admin->fresh()->name);
@@ -109,8 +109,8 @@ class UserControllerTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->get(route('admin.users.create'))->assertOk()->assertSee('Tambah pengguna');
-        $this->get(route('admin.users.edit', User::factory()->create()))->assertOk()->assertSee('name="role"', false);
-        $this->get(route('admin.users.edit', $admin))->assertOk()->assertDontSee('name="role"', false);
+        $this->get(route('admin.users.edit', User::factory()->create()))->assertOk()->assertSee('name="role_id"', false);
+        $this->get(route('admin.users.edit', $admin))->assertOk()->assertDontSee('name="role_id"', false);
     }
 
     public function test_deletes_an_unapproved_account_only(): void
