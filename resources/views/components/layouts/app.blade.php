@@ -11,7 +11,7 @@
     </header>
 
     {{-- A native popover on small screens; always visible from the lg breakpoint. --}}
-    <aside id="sidebar" popover class="fixed inset-y-0 right-auto left-0 m-0 h-full max-h-none w-64 flex-col gap-6 border-r border-slate-200 bg-white p-4 text-slate-800 backdrop:bg-slate-900/40 open:flex lg:flex">
+    <aside id="sidebar" popover class="fixed inset-y-0 right-auto left-0 m-0 h-full max-h-none w-64 flex-col gap-4 border-r border-slate-200 bg-white p-4 text-slate-800 backdrop:bg-slate-900/40 open:flex lg:flex">
         <div class="flex items-center justify-between">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2 text-lg font-semibold text-brand-600">
                 <img src="{{ asset('images/logo.png') }}" alt="" class="size-9">
@@ -22,7 +22,7 @@
             </button>
         </div>
 
-        <nav aria-label="Menu utama" class="flex flex-1 flex-col gap-1 overflow-y-auto">
+        <nav aria-label="Menu utama" class="flex flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:thin]">
             <x-nav-link route="dashboard" icon="dashboard">Dashboard</x-nav-link>
 
             <x-nav-heading>Penelitian</x-nav-heading>
@@ -40,16 +40,14 @@
                 <x-nav-link route="admin.instruments.index" pattern="admin.instruments.*" icon="sliders">Instrumen</x-nav-link>
                 <x-nav-link route="admin.activity-log.index" icon="clock">Log Aktivitas</x-nav-link>
             @endcan
-
-            <x-nav-heading>Akun</x-nav-heading>
-            <x-nav-link route="account.password.edit" icon="key">Ubah Password</x-nav-link>
         </nav>
 
-        <div class="flex flex-col gap-3 border-t border-slate-200 pt-4">
-            <div class="flex min-w-0 flex-col px-2 text-sm">
+        <div class="flex flex-col gap-2 border-t border-slate-200 pt-3">
+            <div class="flex min-w-0 flex-col px-3 text-sm">
                 <span class="truncate font-medium text-slate-900">{{ auth()->user()->name }}</span>
                 <span class="truncate text-slate-500">{{ auth()->user()->role->label() }}</span>
             </div>
+            <x-nav-link route="account.password.edit" icon="key">Ubah Password</x-nav-link>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <x-button variant="secondary" class="w-full gap-2"><x-icon name="logout" /> Keluar</x-button>
