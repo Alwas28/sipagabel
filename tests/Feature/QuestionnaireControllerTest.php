@@ -42,6 +42,22 @@ class QuestionnaireControllerTest extends TestCase
         $this->post(route('questionnaires.store'), $this->formData(['cohort' => 'main']))->assertSessionHasNoErrors();
     }
 
+    public function test_form_explains_the_kinds_of_data_and_offers_main_only_when_opened(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Institution::factory()->create();
+
+        $this->get(route('questionnaires.create'))
+            ->assertSee('Pilot (uji instrumen)')
+            ->assertDontSee('Utama (data penelitian)')
+            ->assertSee('Pilihan ini muncul setelah dibuka admin.');
+
+        InstrumentVersion::active()->update(['main_opened_at' => now()]);
+        $this->get(route('questionnaires.create'))
+            ->assertSee('Utama (data penelitian)')
+            ->assertDontSee('Pilihan ini muncul setelah dibuka admin.');
+    }
+
     public function test_test_cohort_cannot_be_chosen(): void
     {
         $this->actingAs(User::factory()->create())

@@ -18,7 +18,7 @@
             @csrf
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-select name="instrument_version_id" label="Versi instrumen" :options="$versions->pluck('version', 'id')" required />
-                <x-select name="cohort" label="Jenis data" :options="['pilot' => 'Pilot', 'main' => 'Utama']" required />
+                <x-select name="cohort" label="Jenis data" :options="App\Enums\Cohort::options()" required />
             </div>
             <x-select name="questionnaire_id" label="Kuesioner" placeholder="Semua kuesioner yang bisa saya lihat" :options="$questionnaires->mapWithKeys(fn ($option) => [$option->id => $option->title.' - '.$option->institution->name])" />
             <x-select name="format" label="Format berkas" :options="App\Enums\ExportFormat::options()" required />

@@ -5,7 +5,7 @@
             @if ($groups)
                 <x-select name="kelas" label="Kelas/angkatan" placeholder="Semua" :options="$groups" :selected="$groupId ?: null" />
             @endif
-            <x-select name="data" label="Jenis data" placeholder="Pilot dan Utama" :options="collect(App\Enums\Cohort::cases())->mapWithKeys(fn ($option) => [$option->value => $option->label()])" :selected="$cohort?->value" />
+            <x-select name="data" label="Jenis data" placeholder="Pilot dan Utama" :options="collect(App\Enums\Cohort::cases())->mapWithKeys(fn ($option) => [$option->value => $option->descriptiveLabel()])" :selected="$cohort?->value" />
             <x-select name="profil" label="Hasil" placeholder="Semua hasil" :options="collect(App\Enums\TerminalRule::cases())->mapWithKeys(fn ($option) => [$option->value => $option->label()])" :selected="$rule?->value" />
             @if ($showsIdentity)
                 <input type="hidden" name="identitas" value="1">

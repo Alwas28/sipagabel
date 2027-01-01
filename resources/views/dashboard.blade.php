@@ -28,7 +28,7 @@
                 </div>
                 <form method="GET" class="flex flex-wrap items-end gap-3">
                     <x-select name="versi" label="Versi" :options="$research['versions']->pluck('version', 'id')" :selected="$research['version']->id" />
-                    <x-select name="data" label="Jenis data" :options="['pilot' => 'Pilot', 'main' => 'Utama']" :selected="$research['cohort']->value" />
+                    <x-select name="data" label="Jenis data" :options="App\Enums\Cohort::options()" :selected="$research['cohort']->value" />
                     <x-button variant="secondary">Terapkan</x-button>
                 </form>
             </div>

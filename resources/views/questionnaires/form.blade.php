@@ -23,7 +23,11 @@
                     <x-select name="institution_id" label="Sekolah/kampus" placeholder="Pilih sekolah/kampus" :options="$institutions->mapWithKeys(fn ($institution) => [$institution->id => $institution->displayName()])" :selected="$questionnaire->institution_id" required />
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-select name="audience" label="Sasaran" :options="collect(App\Enums\Audience::cases())->mapWithKeys(fn ($audience) => [$audience->value => $audience->label()])" :selected="$questionnaire->audience?->value" required />
-                        <x-select name="cohort" label="Jenis data" :options="$acceptsMainData ? ['pilot' => 'Pilot', 'main' => 'Utama'] : ['pilot' => 'Pilot']" :selected="$questionnaire->cohort?->value" :hint="$acceptsMainData ? null : 'Data utama tersedia setelah dibuka admin.'" required />
+                        <x-select name="cohort" label="Jenis data" :options="App\Enums\Cohort::options($acceptsMainData)" :selected="$questionnaire->cohort?->value" required />
+                    </div>
+                    <div class="flex flex-col gap-1 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700">
+                        <p><strong>Pilot</strong>: untuk menguji apakah pernyataan dan batas skornya sudah tepat. Diisi responden sungguhan, tetapi tidak digabung dengan data penelitian.</p>
+                        <p><strong>Utama</strong>: untuk data penelitian yang sebenarnya, setelah instrumen disetujui.@unless ($acceptsMainData) Pilihan ini muncul setelah dibuka admin.@endunless</p>
                     </div>
                 @endif
 
