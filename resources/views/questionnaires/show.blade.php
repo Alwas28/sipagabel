@@ -72,7 +72,8 @@
             </div>
         </div>
         <x-profile-summary :summary="$summary" />
-        <div class="flex flex-wrap gap-2 border-t border-slate-200 pt-4 text-sm">
+        <div class="flex flex-wrap gap-2 items-center border-t border-slate-200 pt-4 text-sm">
+            <span class="text-slate-600">Semua pengisian per kelas/angkatan:</span>
             @foreach ($groups as $group)
                 <x-badge>{{ $group->name }}: {{ $group->responses_count }}</x-badge>
             @endforeach

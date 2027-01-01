@@ -22,7 +22,7 @@
                 <x-button :href="request()->fullUrlWithQuery(['identitas' => 1, 'page' => null])" variant="secondary">Tampilkan identitas</x-button>
                 <span>Setiap pembukaan identitas dicatat.</span>
             @elseif ($questionnaire)
-                <span>Identitas hanya bisa dilihat tim peneliti kuesioner ini.</span>
+                <span>Identitas hanya bisa dilihat tim peneliti kuesioner ini dan admin.</span>
             @else
                 <span>Pilih satu kuesioner untuk memfilter kelas atau melihat identitas.</span>
             @endif
@@ -47,7 +47,7 @@
                 @forelse ($sessions as $session)
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3">
-                            <a href="{{ route('respondents.show', [$session, ...($showsIdentity ? ['identitas' => 1] : [])]) }}" class="font-medium text-brand-600 hover:underline">{{ $showsIdentity ? ($session->participant?->name ?? 'Tanpa identitas') : $session->code }}</a>
+                            <a href="{{ route('respondents.show', [$session, ...($showsIdentity ? ['identitas' => 1] : [])]) }}" class="font-medium whitespace-nowrap text-brand-600 hover:underline">{{ $showsIdentity ? ($session->participant?->name ?? 'Tanpa identitas') : $session->code }}</a>
                             @if ($showsIdentity && $session->participant)
                                 <div class="text-slate-500">{{ $session->participant->student_number }}</div>
                             @endif

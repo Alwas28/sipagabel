@@ -30,7 +30,7 @@
             <h2 class="text-lg font-semibold text-slate-900">Persetujuan ikut penelitian</h2>
             <p class="text-slate-700">
                 Jika setuju, Anda diminta mengisi identitas. Jawaban Anda dipakai untuk penelitian tanpa menampilkan identitas,
-                dan identitas hanya bisa dilihat tim peneliti kuesioner ini. Keikutsertaan bersifat sukarela.
+                dan identitas hanya bisa dilihat tim peneliti kuesioner ini dan admin aplikasi. Keikutsertaan bersifat sukarela.
             </p>
             <p class="text-slate-700">Jika tidak setuju, Anda tetap bisa mengisi dan melihat hasil tanpa memberi identitas. Jawaban Anda tidak dipakai untuk penelitian.</p>
             @if ($questionnaire->audience === App\Enums\Audience::Student)
