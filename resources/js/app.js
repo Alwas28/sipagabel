@@ -1,3 +1,5 @@
+import './home';
+
 document.addEventListener('click', async (event) => {
     const copyButton = event.target.closest('[data-copy]');
 

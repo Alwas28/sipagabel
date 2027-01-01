@@ -14,6 +14,9 @@
         @case('clock') <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" /> @break
         @case('logout') <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" /> @break
         @case('menu') <path d="M4 6h16M4 12h16M4 18h16" /> @break
+        @case('eye') <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /> @break
+        @case('ear') <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /> @break
+        @case('hand') <path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /> @break
         @case('close') <path d="M6 6l12 12M18 6L6 18" /> @break
     @endswitch
 </svg>

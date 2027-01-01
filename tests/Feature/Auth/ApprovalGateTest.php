@@ -52,6 +52,7 @@ class ApprovalGateTest extends TestCase
 
     public function test_home_page_is_public(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee('bahan refleksi tentang cara belajar');
+        $this->get(route('home'))->assertOk()->assertSee('bahan refleksi tentang cara belajar')->assertSee(route('register'));
+        $this->actingAs(User::factory()->create())->get(route('home'))->assertOk()->assertSee(route('dashboard'))->assertDontSee(route('register'));
     }
 }
