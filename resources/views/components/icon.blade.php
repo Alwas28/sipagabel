@@ -9,6 +9,7 @@
         @case('building') <path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5M9 11h.01M15 11h.01" /> @break
         @case('download') <path d="M12 3v12M7 10l5 5 5-5M4 20h16" /> @break
         @case('archive') <path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4" /> @break
+        @case('shield') <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" /> @break
         @case('sliders') <path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z" /> @break
         @case('clock') <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" /> @break
         @case('logout') <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" /> @break

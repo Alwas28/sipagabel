@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Permission;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -53,6 +54,16 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->approved_at !== null;
+    }
+
+    public function hasPermission(Permission $permission): bool
+    {
+        if (! $this->isApproved()) {
+            return false;
+        }
+
+        return $this->isAdmin()
+            || in_array($permission->value, once(fn (): array => RolePermission::valuesFor($this->role)), true);
     }
 
     public function canViewArchive(): bool

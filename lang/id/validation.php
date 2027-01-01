@@ -1,10 +1,12 @@
 <?php
 
 return [
+    'array' => ':Attribute harus berupa daftar.',
     'boolean' => ':Attribute harus bernilai ya atau tidak.',
     'confirmed' => 'Ulangan :attribute tidak sama.',
     'current_password' => 'Password saat ini salah.',
     'email' => ':Attribute harus berupa alamat email yang benar.',
+    'distinct' => ':Attribute tidak boleh ganda.',
     'enum' => ':Attribute yang dipilih tidak tersedia.',
     'max' => [
         'string' => ':Attribute maksimal :max karakter.',
@@ -26,6 +28,8 @@ return [
         'password' => 'password',
         'current_password' => 'password saat ini',
         'role' => 'peran',
+        'permissions' => 'hak akses',
+        'permissions.*' => 'hak akses',
         'can_view_archive' => 'izin arsip 1.0',
     ],
 ];

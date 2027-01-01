@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Permission;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -25,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        foreach (Permission::cases() as $permission) {
+            Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));
+        }
+
+        Gate::define('manage-roles', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
         Gate::define('view-archive', fn (User $user): bool => $user->canViewArchive());
         Gate::define('manage-instruments', fn (User $user): bool => $user->isAdmin() && $user->isApproved());
         Gate::define('view-activity-log', fn (User $user): bool => $user->isAdmin() && $user->isApproved());

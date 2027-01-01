@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -43,22 +44,22 @@ Route::middleware('auth')->group(function () {
             'title' => 'Kuesioner',
             'description' => 'Membuat kuesioner per sekolah atau kampus dan membagikan tautannya.',
             'features' => ['Draf, uji coba, aktifkan, dan tutup kuesioner', 'Tautan pendek untuk responden', 'Daftar kelas/angkatan', 'Mengundang peneliti lain'],
-        ])->name('questionnaires.index');
+        ])->middleware('can:manage-questionnaires')->name('questionnaires.index');
         Route::view('responden', 'coming-soon', [
             'title' => 'Responden',
             'description' => 'Melihat pengisian dan hasil responden dari kuesioner Anda.',
             'features' => ['Profil dan skor Visual, Auditori, Kinestetik', 'Filter kuesioner, kelas/angkatan, dan jenis data', 'Membuka ulang pengisian per NIM/NIS'],
-        ])->name('respondents.index');
+        ])->middleware('can:view-respondents')->name('respondents.index');
         Route::view('sekolah-kampus', 'coming-soon', [
             'title' => 'Sekolah/Kampus',
             'description' => 'Daftar sekolah dan kampus yang dipilih saat membuat kuesioner.',
             'features' => ['Menambah sekolah atau kampus', 'Merapikan dan menggabungkan data ganda (admin)'],
-        ])->name('institutions.index');
+        ])->middleware('can:manage-institutions')->name('institutions.index');
         Route::view('ekspor', 'coming-soon', [
             'title' => 'Ekspor Data',
             'description' => 'Mengunduh data riset tanpa identitas responden.',
             'features' => ['Format CSV dengan 18 jawaban, skor, dan versi instrumen', 'Data uji tidak ikut diekspor', 'Setiap ekspor tercatat di log aktivitas'],
-        ])->name('exports.index');
+        ])->middleware('can:export-data')->name('exports.index');
         Route::view('arsip', 'coming-soon', [
             'title' => 'Arsip 1.0',
             'description' => 'Data kuesioner versi lama, hanya untuk dibaca.',
@@ -76,6 +77,11 @@ Route::middleware('auth')->group(function () {
                 'description' => 'Catatan tindakan penting di aplikasi.',
                 'features' => ['Ekspor data', 'Pembukaan identitas responden', 'Pembukaan ulang pengisian'],
             ])->middleware('can:view-activity-log')->name('activity-log.index');
+            Route::middleware('can:manage-roles')->group(function () {
+                Route::get('role-akses', [RolePermissionController::class, 'edit'])->name('roles.edit');
+                Route::put('role-akses', [RolePermissionController::class, 'update'])->name('roles.update');
+            });
+
             Route::resource('users', UserController::class)->except('show');
             Route::post('users/{user}/approval', [UserApprovalController::class, 'store'])->name('users.approval.store');
             Route::delete('users/{user}/approval', [UserApprovalController::class, 'destroy'])->name('users.approval.destroy');
